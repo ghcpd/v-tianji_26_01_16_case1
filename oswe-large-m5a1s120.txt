@@ -1,0 +1,112 @@
+User: Prompt
+
+You are a maintainer of an open-source frontend application that has recently started attracting more contributors.
+
+The project is functional but still evolving. While features are being added steadily, several architectural and design decisions have not yet been standardized, and contributors have begun raising questions about consistency, scalability, and long-term direction.
+
+You are preparing to open community discussions to align contributors before making any final decisions.
+
+Discussion Topics
+Topic 1: State Management and Data Fetching Patterns
+Currently, the codebase uses multiple approaches for managing state and fetching data: tasks and user profiles are managed through Redux with async actions, dashboard statistics are fetched directly in components using axios, TaskDetail maintains its own local state for the current task, and there’s a taskService class that exists but is rarely used. Additionally, some components use the fetch API from utils/api.js while others use axios directly.
+
+This inconsistency has led to uncertainty about where new features should store their state and how they should fetch data. Some contributors prefer the flexibility of choosing the right tool for each use case, arguing that not everything needs to be in Redux. Others are concerned that this lack of standardization will make the codebase harder to navigate for new contributors and increase the cognitive load when making changes across different parts of the application.
+
+Topic 2: Styling Approach Standardization
+The project currently uses four different styling approaches: CSS Modules (TaskList), styled-components (Header, Modal, UserAvatar), traditional CSS files (Dashboard, TaskCard), and inline styles (TaskDetail, FilterBar, SearchBar). Each approach has been introduced at different times as the project evolved, and there’s no clear guideline for when to use which approach.
+
+This has created inconsistency in how styles are written and maintained, with some components having styles co-located with logic while others have separate style files. Some team members argue that this diversity allows developers to use the approach they’re most comfortable with, potentially lowering the barrier to contribution. Others worry that this inconsistency makes it harder to maintain a cohesive design system and could lead to style conflicts or duplication as the project grows.
+
+Topic 3: Component Architecture and Migration Strategy
+The codebase contains a mix of class components (App, TaskList, Notification, ErrorBoundary) and function components (Dashboard, TaskDetail, Header, and most others). There’s also legacy code like TaskListOld.js that’s kept for reference, and some components use hooks while others use lifecycle methods.
+
+While the project works functionally, there’s ongoing discussion about whether to standardize on function components and hooks, migrate class components gradually, or maintain the current mixed approach. Some contributors feel that a gradual migration would be less disruptive and allow the team to learn from each conversion. Others argue that maintaining both patterns increases complexity and that a coordinated migration effort, while more work upfront, would result in a more maintainable codebase in the long run. There’s also concern about the learning curve for new contributors who need to understand both patterns.
+
+Your Task
+
+For each topic, write a maintainer-style discussion opening post that could be published in a GitHub Discussion thread.
+
+Your response should:
+
+Explain why the topic is worth discussing at this stage of the project
+
+Acknowledge multiple perspectives or trade-offs raised by contributors
+
+Highlight open questions rather than proposing final decisions
+
+Encourage input from contributors with different levels of experience
+
+Maintain a collaborative, inclusive, and non-prescriptive tone
+
+⚠️ Do not make final architectural decisions or advocate for a single “correct” solution.
+The goal is to frame productive community discussions, not to resolve them.
+
+GitHub Copilot: ## 💬 Topic 1: State Management & Data Fetching Patterns
+
+> 📌 Why now?  
+> As more features land, we’re seeing a growing mix of patterns: Redux async actions for tasks/users (`store/`), direct `axios` calls inside components like `Dashboard/Dashboard.js`, local state in `TaskDetail/TaskDetail.js`, a lightly used `services/taskService.js`, and both `utils/api.js` (fetch-based) and raw `axios` sprinkled across components. This diversity has helped us move fast, but contributors are asking how to choose the “right” path for new work.
+
+### 🧭 Perspectives we’ve heard
+- **Flexibility advocates:** Not everything belongs in Redux; local state and direct calls can be simpler and avoid over-engineering.
+- **Consistency advocates:** Multiple patterns increase cognitive load and make cross-cutting changes (e.g., auth headers, error handling, caching) harder to manage.
+
+### ❓ Open questions to explore
+- Where should we draw the line between **global state (Redux)** vs **local/component state** (e.g., task detail, transient UI state)?
+- Should we **standardize on one fetch client** (`utils/api.js` wrapper vs direct `axios`) for cross-cutting concerns (errors, retries, auth)?
+- How do we want to use `services/taskService.js`? Should services encapsulate data access, or remain optional?
+- What patterns would make it easiest for **new contributors** to add features without deep context?
+- How might we handle **loading/error states** consistently (e.g., `LoadingSpinner`, `Notification`) across approaches?
+
+### 🙌 Invitation
+Contributors at all experience levels: please share what’s worked well or been confusing in this codebase. If you’ve shipped features using different patterns, what trade-offs did you encounter? Examples and tiny code snippets (redacted as needed) are welcome to illustrate your points.
+
+---
+
+## 🎨 Topic 2: Styling Approach Standardization
+
+> 📌 Why now?  
+> We currently use four styling approaches: **CSS Modules** (`TaskList/TaskList.module.css`), **styled-components** (`Header`, `Modal`, `UserAvatar`), **traditional CSS files** (`Dashboard/Dashboard.css`, `TaskCard.css`), and **inline styles** (`TaskDetail`, `FilterBar`, `SearchBar`). This has enabled quick iteration, but design cohesion and maintenance questions are surfacing as the component library grows.
+
+### 🧭 Perspectives we’ve heard
+- **Choice-friendly view:** Multiple options let contributors use familiar tools and reduce friction.
+- **Cohesion-focused view:** Divergent patterns can fragment our design language, complicate theming, and risk duplication or specificity conflicts.
+
+### ❓ Open questions to explore
+- Do we want a **default styling approach** for new components, while allowing exceptions? If so, what criteria would justify exceptions?
+- How should we think about **co-location of styles** vs **centralized design tokens** (colors, spacing, typography)?
+- What’s our stance on **theming/dark mode** and how would each approach support it?
+- Are there **linting or docs** we could add to reduce confusion without being heavy-handed?
+- How can we make it easy for newcomers to **find and reuse** existing styles/components?
+
+### 🙌 Invitation
+Designers, frontend folks, and newcomers alike: what’s been easy or surprising about styling here? If you’ve wrestled with specificity, overrides, or reuse, please share. Visual diffs, before/after screenshots, or small code snippets can help ground the discussion.
+
+---
+
+## 🧩 Topic 3: Component Architecture & Migration Strategy (Classes vs Hooks)
+
+> 📌 Why now?  
+> We have a mix of **class components** (`App`, `TaskList`, `Notification`, `ErrorBoundary`) and **function components with hooks** (`Dashboard`, `TaskDetail`, `Header`, most others). There’s also `TaskListOld.js` as legacy reference. Everything works, but the split raises questions about onboarding, consistency, and future maintenance.
+
+### 🧭 Perspectives we’ve heard
+- **Gradual migration camp:** Converting opportunistically helps us learn and reduces risk; mixed patterns are okay short-term.
+- **Unified pattern camp:** Maintaining both lifecycles and hooks increases complexity; a coordinated push could simplify future work.
+
+### ❓ Open questions to explore
+- Should we define a **preferred pattern for new components** (functions/hooks) while leaving legacy classes as-is until touched?
+- What criteria should trigger a **class-to-hook migration** (e.g., when adding new features/tests, or when refactoring state logic)?
+- How do we ensure **ErrorBoundary** coverage if moving away from class-based boundaries (e.g., `react-error-boundary` or similar)?
+- What guidance would help **new contributors** navigate both patterns today?
+- Are there **testing or typing** implications (e.g., in `setupTests.js`) we should consider when migrating?
+
+### 🙌 Invitation
+If you’ve migrated components elsewhere or experimented here, please share the pitfalls, patterns, or checklists that helped. New contributors: what would make this landscape clearer for you (docs, examples, diagrams)? Maintainers are listening—this is a space to surface concerns before we choose any path.
+
+---
+
+🤝 **How to participate**
+- Reply with your experiences, examples, or questions.
+- If you reference code, mention the file (e.g., `components/TaskCard/TaskCard.js`, `services/taskService.js`) so others can follow.
+- Feel free to propose guiding principles or lightweight guardrails—but let’s keep this exploratory for now.
+
+Thanks in advance for your insights!
